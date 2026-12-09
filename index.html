@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWEEDA | AI Music Collective</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --bg-card: #121216;
+            --bg-alt: #0e0e12;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --accent: #38bdf8;
+            --border: #27272a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .metallic {
+            background: linear-gradient(180deg, #ffffff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.2rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(9, 9, 11, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: #fff;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .btn-nav {
+            padding: 0.5rem 1.2rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: #fff !important;
+        }
+
+        .btn-nav:hover {
+            border-color: var(--accent);
+        }
+
+        /* Hero Alanı */
+        .hero {
+            min-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 6rem 8% 2rem;
+            background: radial-gradient(circle at top, #181822 0%, var(--bg-dark) 70%);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.9rem;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero p {
+            max-width: 560px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #09090b;
+            padding: 0.9rem 2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            color: #09090b;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            padding: 0.9rem 2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .btn-secondary:hover {
+            border-color: #fff;
+        }
+
+        /* Ses Dalgası */
+        .visualizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 45px;
+            margin-top: 4rem;
+        }
+
+        .visualizer span {
+            width: 4px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 2px;
+            animation: pulse 1.2s infinite ease-in-out;
+        }
+
+        .visualizer span:nth-child(2) { animation-delay: 0.1s; }
+        .visualizer span:nth-child(3) { animation-delay: 0.3s; }
+        .visualizer span:nth-child(4) { animation-delay: 0.5s; }
+        .visualizer span:nth-child(5) { animation-delay: 0.2s; }
+        .visualizer span:nth-child(6) { animation-delay: 0.4s; }
+        .visualizer span:nth-child(7) { animation-delay: 0.1s; }
+        .visualizer span:nth-child(8) { animation-delay: 0.6s; }
+        .visualizer span:nth-child(9) { animation-delay: 0.3s; }
+        .visualizer span:nth-child(10) { animation-delay: 0.2s; }
+
+        @keyframes pulse {
+            0%, 100% { height: 10px; opacity: 0.4; }
+            50% { height: 42px; opacity: 1; }
+        }
+
+        /* Bölümler */
+        .section {
+            padding: 6rem 8%;
+        }
+
+        .dark-alt {
+            background-color: var(--bg-alt);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-header {
+            margin-bottom: 3.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+        }
+
+        /* Şarkı Kartları */
+        .tracks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .track-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .track-card:hover {
+            transform: translateY(-5px);
+            border-color: #3f3f46;
+        }
+
+        .track-cover {
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .play-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            color: #09090b;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            background: var(--accent);
+        }
+
+        .track-info {
+            padding: 1.5rem;
+        }
+
+        .genre {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+        }
+
+        .track-info h3 {
+            margin: 0.4rem 0 1rem;
+            font-size: 1.25rem;
+        }
+
+        .platform-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .platform-links a {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+        }
+
+        .platform-links a:hover {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+
+        /* Yakında Çıkacaklar */
+        .upcoming-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .upcoming-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .upcoming-date {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 120px;
+        }
+
+        .upcoming-details {
+            flex: 1;
+        }
+
+        .upcoming-details p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .notify-btn {
+            background: transparent;
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.3rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .notify-btn:hover, .notify-btn.active {
+            background: var(--accent);
+            color: #09090b;
+            border-color: var(--accent);
+        }
+
+        /* Ekip */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+        }
+
+        .team-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        .avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: #1e1e24;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+        }
+
+        .role {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin: 0.3rem 0 1rem;
+        }
+
+        .team-card p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* İletişim */
+        .contact-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+        }
+
+        .contact-info p {
+            color: var(--text-muted);
+            margin: 1rem 0 2rem;
+        }
+
+        .socials {
+            display: flex;
+            gap: 1.2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .socials a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+
+        .socials a:hover {
+            border-color: var(--accent);
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .contact-form input,
+        .contact-form select,
+        .contact-form textarea {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.9rem 1rem;
+            border-radius: 6px;
+            color: #fff;
+            font-family: inherit;
+        }
+
+        .contact-form input:focus,
+        .contact-form select:focus,
+        .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-status {
+            font-size: 0.9rem;
+            color: var(--accent);
+        }
+
+        /* Sabit Alt Oynatıcı */
+        .sticky-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(18, 18, 22, 0.95);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            padding: 0.8rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            z-index: 1000;
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 160px;
+        }
+
+        .player-info strong {
+            font-size: 0.9rem;
+        }
+
+        .player-info span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        #masterPlayBtn {
+            background: #fff;
+            color: #09090b;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 5px;
+            background: #27272a;
+            border-radius: 5px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .progress {
+            width: 0%;
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.1s linear;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .sticky-player {
+                padding: 0.8rem 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">AWEEDA</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#sarkilar">Şarkılar</a></li>
+                <li><a href="#yakinda">Yakında</a></li>
+                <li><a href="#ekip">Ekip</a></li>
+                <li><a href="#iletisim" class="btn-nav">İletişim</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="badge">AI MUSIC COLLECTIVE</span>
+            <h1>SESİN YENİ<br><span class="metallic">BOYUTU.</span></h1>
+            <p>Yapay zeka teknolojisi ve insan vizyonunu birleştiren 3 kişilik bağımsız müzik ve prodüksiyon ekibi.</p>
+            <div class="hero-buttons">
+                <a href="#sarkilar" class="btn-primary">Şarkıları Dinle</a>
+                <a href="#iletisim" class="btn-secondary">İş Birliği Yap</a>
+            </div>
+        </div>
+        <div class="visualizer">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+    </section>
+
+    <section id="sarkilar" class="section">
+        <div class="section-header">
+            <h2>YAYINLANAN <span class="metallic">PARÇALAR</span></h2>
+            <p>AWEEDA stüdyosunda yapay zeka ile üretilen son çalışmalarımız.</p>
+        </div>
+
+        <div class="tracks-grid">
+            <div class="track-card">
+                <div class="track-cover" style="background: linear-gradient(135deg, #1e293b, #0f172a);">
+                    <button class="play-btn" data-title="GECE YARISI FREKANSI" data-artist="AWEEDA" data-src="">▶</button>
+                </div>
+                <div class="track-info">
+                    <span class="genre">DARK SYNTH / TRAP</span>
+                    <h3>Gece Yarısı Frekansı</h3>
+                    <div class="platform-links">
+                        <a href="#" target="_blank">Spotify</a>
+                        <a href="#" target="_blank">YouTube</a>
+                        <a href="#" target="_blank">Apple Music</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="track-card">
+                <div class="track-cover" style="background: linear-gradient(135deg, #27272a, #18181b);">
+                    <button class="play-btn" data-title="SİBER MELANKOLİ" data-artist="AWEEDA" data-src="">▶</button>
+                </div>
+                <div class="track-info">
+                    <span class="genre">ALTERNATIVE / ELECTRONIC</span>
+                    <h3>Siber Melankoli</h3>
+                    <div class="platform-links">
+                        <a href="#" target="_blank">Spotify</a>
+                        <a href="#" target="_blank">YouTube</a>
+                        <a href="#" target="_blank">Apple Music</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="track-card">
+                <div class="track-cover" style="background: linear-gradient(135deg, #1f2937, #111827);">
+                    <button class="play-btn" data-title="KODLANMIŞ RÜYALAR" data-artist="AWEEDA" data-src="">▶</button>
+                </div>
+                <div class="track-info">
+                    <span class="genre">MELODIC TECHNO</span>
+                    <h3>Kodlanmış Rüyalar</h3>
+                    <div class="platform-links">
+                        <a href="#" target="_blank">Spotify</a>
+                        <a href="#" target="_blank">YouTube</a>
+                        <a href="#" target="_blank">Apple Music</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="yakinda" class="section dark-alt">
+        <div class="section-header">
+            <h2>YAKINDA <span class="metallic">YAYINDA</span></h2>
+            <p>Üzerinde çalıştığımız yeni projeler ve çıkış tarihleri.</p>
+        </div>
+
+        <div class="upcoming-list">
+            <div class="upcoming-item">
+                <div class="upcoming-date">24 ARALIK</div>
+                <div class="upcoming-details">
+                    <h3>HİÇLİK VE NEON (Single)</h3>
+                    <p>Yapay zeka vokal sentezi ve analog bas yürüyüşlerinin birleşimi.</p>
+                </div>
+                <button class="notify-btn" onclick="notifyMe(this)">Hatırlat</button>
+            </div>
+
+            <div class="upcoming-item">
+                <div class="upcoming-date">OCAK 2027</div>
+                <div class="upcoming-details">
+                    <h3>AWEEDA VOL. 1 (EP Albüm)</h3>
+                    <p>5 parçalık özel konsept albüm ve AI destekli görsel klip serisi.</p>
+                </div>
+                <button class="notify-btn" onclick="notifyMe(this)">Hatırlat</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="ekip" class="section">
+        <div class="section-header">
+            <h2>KOLEKTİF <span class="metallic">EKİP</span></h2>
+            <p>AWEEDA'nın arkasındaki 3 kişilik yaratıcı beyin takımı.</p>
+        </div>
+
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="avatar">01</div>
+                <h3>Üye İsmi 1</h3>
+                <span class="role">AI Prompt & Vokal Tasarımı</span>
+                <p>Şarkı sözleri, vokal karakterizasyonu ve yapay zeka ses modelleme süreçlerini yönetir.</p>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">02</div>
+                <h3>Üye İsmi 2</h3>
+                <span class="role">Beat, Mix & Mastering</span>
+                <p>Altyapı kurgusu, ritim mühendisliği ve final ses kalitesi düzenlemelerinden sorumludur.</p>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">03</div>
+                <h3>Üye İsmi 3</h3>
+                <span class="role">Görsel Dünya & Sanat Yönetimi</span>
+                <p>Kapak tasarımları, AI video klipler ve marka kimliği iletişimini kurgular.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="iletisim" class="section dark-alt">
+        <div class="contact-container">
+            <div class="contact-info">
+                <h2>BİZE <span class="metallic">ULAŞIN</span></h2>
+                <p>Özel şarkı üretimi, marka iş birlikleri, reklam müzikleri veya projelerimiz hakkında konuşmak için mesaj bırakın.</p>
+                <div class="direct-links">
+                    <p><strong>E-posta:</strong> iletisim@aweeda.com</p>
+                    <div class="socials">
+                        <a href="#" target="_blank">Instagram</a>
+                        <a href="#" target="_blank">YouTube</a>
+                        <a href="#" target="_blank">Spotify</a>
+                        <a href="#" target="_blank">TikTok</a>
+                    </div>
+                </div>
+            </div>
+
+            <form class="contact-form" id="contactForm">
+                <input type="text" placeholder="Adınız / Markanız" required>
+                <input type="email" placeholder="E-posta Adresiniz" required>
+                <select required>
+                    <option value="" disabled selected>Konu Seçin</option>
+                    <option value="isbirligi">Marka / Reklam Müziği Talebi</option>
+                    <option value="ozel">Özel AI Şarkı Prodüksiyonu</option>
+                    <option value="basin">Basın / Menajerlik / Diğer</option>
+                </select>
+                <textarea rows="4" placeholder="Projenizden kısaca bahsedin..." required></textarea>
+                <button type="submit" class="btn-primary">Mesaj Gönder</button>
+                <p id="formStatus" class="form-status"></p>
+            </form>
+        </div>
+    </section>
+
+    <div class="sticky-player" id="stickyPlayer">
+        <div class="player-info">
+            <strong id="playerTitle">Bir parça seçin...</strong>
+            <span id="playerArtist">AWEEDA</span>
+        </div>
+        <div class="player-controls">
+            <button id="masterPlayBtn">▶</button>
+            <div class="progress-bar" id="progressBar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+        <audio id="audioElement"></audio>
+    </div>
+
+    <footer>
+        <p>© 2026 AWEEDA Collective. Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script>
+        const playButtons = document.querySelectorAll('.play-btn');
+        const audioElement = document.getElementById('audioElement');
+        const masterPlayBtn = document.getElementById('masterPlayBtn');
+        const playerTitle = document.getElementById('playerTitle');
+        const playerArtist = document.getElementById('playerArtist');
+        const progressBar = document.getElementById('progress');
+
+        let isPlaying = false;
+        let demoInterval = null;
+
+        playButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const title = btn.getAttribute('data-title');
+                const artist = btn.getAttribute('data-artist');
+                const src = btn.getAttribute('data-src');
+
+                playerTitle.textContent = title;
+                playerArtist.textContent = artist;
+
+                if (src && src.trim() !== "") {
+                    clearInterval(demoInterval);
+                    audioElement.src = src;
+                    audioElement.play();
+                    isPlaying = true;
+                    masterPlayBtn.textContent = '⏸';
+                } else {
+                    startDemoSimulation();
+                }
+            });
+        });
+
+        masterPlayBtn.addEventListener('click', () => {
+            if (audioElement.src) {
+                if (audioElement.paused) {
+                    audioElement.play();
+                    masterPlayBtn.textContent = '⏸';
+                } else {
+                    audioElement.pause();
+                    masterPlayBtn.textContent = '▶';
+                }
+            } else if (playerTitle.textContent !== "Bir parça seçin...") {
+                if (isPlaying) {
+                    clearInterval(demoInterval);
+                    isPlaying = false;
+                    masterPlayBtn.textContent = '▶';
+                } else {
+                    startDemoSimulation();
+                }
+            }
+        });
+
+        audioElement.addEventListener('timeupdate', () => {
+            if (audioElement.duration) {
+                const percent = (audioElement.currentTime / audioElement.duration) * 100;
+                progressBar.style.width = `${percent}%`;
+            }
+        });
+
+        function startDemoSimulation() {
+            clearInterval(demoInterval);
+            isPlaying = true;
+            masterPlayBtn.textContent = '⏸';
+            let width = 0;
+            progressBar.style.width = '0%';
+
+            demoInterval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(demoInterval);
+                    isPlaying = false;
+                    masterPlayBtn.textContent = '▶';
+                    progressBar.style.width = '0%';
+                } else {
+                    width += 0.5;
+                    progressBar.style.width = `${width}%`;
+                }
+            }, 100);
+        }
+
+        function notifyMe(button) {
+            button.classList.toggle('active');
+            if (button.classList.contains('active')) {
+                button.textContent = '✓ Listeye Eklendi';
+            } else {
+                button.textContent = 'Hatırlat';
+            }
+        }
+
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const status = document.getElementById('formStatus');
+            status.textContent = 'Mesajınız AWEEDA ekibine iletildi. En kısa sürede dönüş yapacağız.';
+            this.reset();
+        });
+    </script>
+</body>
+</html>
